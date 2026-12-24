@@ -1,13 +1,19 @@
+import os
+
+
 # Google Calendar setup
-SERVICE_ACCOUNT_FILE = 'service_account.json'
+SERVICE_ACCOUNT_FILE = os.getenv("GOOGLE_SERVICE_ACCOUNT_FILE", "service_account.json")
 SCOPES = ['https://www.googleapis.com/auth/calendar.readonly']
-CALENDARS = [
-    'dummy_calendar_id@group.calendar.google.com',
-]
+_calendar_ids = os.getenv("GOOGLE_CALENDAR_IDS")
+CALENDARS = (
+    [calendar_id.strip() for calendar_id in _calendar_ids.split(",") if calendar_id.strip()]
+    if _calendar_ids is not None
+    else ['dummy_calendar_id@group.calendar.google.com']
+)
 
 # Discord setup
-TOKEN = 'YOUR_DISCORD_BOT_TOKEN'
-GUILD_ID = 123456789012345678          # Replace with your guild ID
+TOKEN = os.getenv("DISCORD_TOKEN", "YOUR_DISCORD_BOT_TOKEN")
+GUILD_ID = int(os.getenv("DISCORD_GUILD_ID", "123456789012345678"))
 ADMIN_USER_ID = 123456789012345678     # Replace with your admin user ID
 FALLBACK_VOICE_CHANNEL_ID = None       # Set to a channel ID to make all events wihthout a voice channel use this one
 COMMAND_PREFIX = "!"

@@ -26,12 +26,17 @@ A lightweight self-hosted alternative to chroniclebot. This bot integrates Googl
 
 ## Configuration
 
-All configuration variables are stored in the `config.py` file. You must edit the following settings in `config.py`:
+For local runs, configure the following settings in `config.py`:
 
 - `CALENDARS`: A list of your Google Calendar IDs.
 - `TOKEN`: Your Discord bot token.
 - `GUILD_ID`: Your Discord server (guild) ID.
 - `ADMIN_USER_ID`: Your Discord user ID for admin commands.
+
+For GitHub Actions, set `DISCORD_TOKEN` as a repository secret, and set
+`DISCORD_GUILD_ID` and comma-separated `GOOGLE_CALENDAR_IDS` as repository
+variables instead. The workflow writes `GOOGLE_SERVICE_ACCOUNT_JSON` to a
+temporary file during the job.
 
 You may also wish to change:
 
@@ -66,6 +71,28 @@ Command must be sent via DM.
    ```bash
    python discord_calendar_bot.py
    ```
+
+## Running with GitHub Actions
+
+The included workflow runs a one-shot event sync hourly and can also be started
+manually from the repository's **Actions** tab. It does not keep the Discord bot
+online between runs, so DM commands and persistent status updates are unavailable.
+
+In **Settings → Secrets and variables → Actions**, add these repository secrets:
+
+- `DISCORD_TOKEN`: your Discord bot token.
+- `GOOGLE_SERVICE_ACCOUNT_JSON`: the full contents of the Google service-account
+  JSON key file.
+
+Add these repository variables:
+
+- `DISCORD_GUILD_ID`: the Discord server ID.
+- `GOOGLE_CALENDAR_IDS`: one or more Google Calendar IDs, comma-separated.
+
+Share each calendar with the service account's `client_email`. The workflow keeps
+event mappings in a workflow artifact so later runs can update and cancel the
+events it created. Keep any local service-account JSON file out of Git; it is
+ignored by `.gitignore`.
 
 ## Notes
 - Excludes all-day events.
